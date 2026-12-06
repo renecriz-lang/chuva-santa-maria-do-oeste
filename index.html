@@ -211,20 +211,6 @@ footer{border-top:1px solid var(--line);margin-top:24px}
 .mapa .sede .pulso{fill:none;stroke:#7fe9ff;stroke-width:1.6;animation:onda 2.6s ease-out infinite}
 @keyframes onda{from{transform:scale(1);opacity:.9}to{transform:scale(7);opacity:0}}
 @media (prefers-reduced-motion:reduce){.mapa .sede .pulso{animation:none}}
-/* relacao chuva x enso */
-.rel-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-.rel-card{border-top:4px solid var(--c)}
-.rel-card h3{font-size:16px;display:flex;align-items:center;gap:8px}
-.rel-card h3 i{width:10px;height:10px;border-radius:50%;background:var(--c)}
-.rel-n{font-family:"Space Grotesk";font-size:34px;font-weight:700;margin:6px 0 2px}
-.rel-n small{font-size:14px;color:var(--text-2);font-weight:500}
-.rel-tabs{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
-.rel-tabs h3{font-size:15px;margin-bottom:8px}
-.rel-tab{font-size:13px}
-.rel-tab th{font-size:12px;color:var(--text-3);font-weight:500;text-align:left;padding:6px 4px;border-bottom:1px solid var(--line)}
-.rel-tab td{padding:7px 4px;border-bottom:1px solid var(--line);vertical-align:middle}
-.rel-tab td.ano{font-family:"Space Grotesk";font-size:16px;font-weight:700}
-.pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:600;color:#060a17;background:var(--c)}
 .rel-explica{margin-top:12px;font-size:14px;color:var(--text-2)}
 .rel-explica p{margin:0 0 10px}
 .rel-explica b{color:var(--text)}
@@ -238,6 +224,9 @@ footer{border-top:1px solid var(--line);margin-top:24px}
 .enso-col .sub{font-size:12px;color:var(--text-3);margin-bottom:10px}
 .enso-col .bar{grid-template-columns:64px 1fr}
 .enso-col .bar .t{overflow:hidden}
+
+/* gráfico mês a mês: libera o arrastar pro lado no celular (o .chart tem pan-y) */
+#mesSvg{touch-action:auto}
 
 /* mês a mês */
 .heat td{color:#06101f;font-variant-numeric:tabular-nums}
@@ -258,7 +247,7 @@ footer b{color:var(--text-2)}
 
 @media (max-width:860px){
   .kpis{grid-template-columns:repeat(2,1fr)}
-  .grid2,.enso-cols,.rel-grid,.rel-tabs{grid-template-columns:1fr}
+  .grid2,.enso-cols{grid-template-columns:1fr}
   .recs{grid-template-columns:1fr 1fr}
 }
 @media (max-width:520px){
@@ -274,9 +263,8 @@ footer b{color:var(--text-2)}
 <nav class="nav"><div class="wrap">
   <a class="logo" href="#topo">Chuva <span>SMO</span></a>
   <a href="#anos">Está chovendo mais?</a>
-  <a href="#este-ano">2026 mês a mês</a>
+  <a href="#este-ano">Como está o ano</a>
   <a href="#calendario">Dia a dia</a>
-  <a href="#relacao">Chuva × El Niño</a>
   <a href="#dois">Comparar 2 períodos</a>
   <a href="#corrida">Corrida</a>
   <a href="#meses">Mês a mês</a>
@@ -323,13 +311,17 @@ footer b{color:var(--text-2)}
 <section id="este-ano">
   <div class="sec-h">
     <div>
-      <h2>Como está 2026, mês a mês?</h2>
-      <p>Cada mês tem duas barras: a cinza é a média de 2008 a 2025 e a azul é 2026.</p>
+      <h2 id="esteTitulo">Como está 2026, mês a mês?</h2>
+      <p>Cada mês tem duas barras: a cinza é a comparação (por padrão, a média dos outros anos) e a azul é o ano escolhido.</p>
     </div>
+  </div>
+  <div class="ctrls">
+    <label class="f">Ano <select id="mesAno"></select></label>
+    <label class="f">Comparar com <select id="mesComp"></select></label>
   </div>
   <div class="card">
     <div class="readout" id="mesRead"></div>
-    <div class="scroll"><svg class="chart" id="mesSvg" role="img" aria-label="Chuva por mês em 2026 comparada com a média" style="min-width:640px"></svg></div>
+    <div class="scroll"><svg class="chart" id="mesSvg" role="img" aria-label="Chuva por mês no ano escolhido, comparada com a referência" style="min-width:640px"></svg></div>
     <div class="legend" id="mesLeg"></div>
   </div>
 </section>
@@ -346,21 +338,6 @@ footer b{color:var(--text-2)}
     <div class="cal-grid" id="calGrid"></div>
     <div class="cal-escala"><span>0 mm</span><i></i><span>60 mm ou mais</span></div>
   </div>
-</section>
-
-<section id="relacao">
-  <div class="sec-h">
-    <div>
-      <h2>Chuva e El Niño: tem relação?</h2>
-      <p>Mesma régua: chuva de janeiro a novembro. Em cada ano, o Pacífico pode estar mais quente (El Niño), mais frio (La Niña) ou no meio-termo (neutro).</p>
-    </div>
-  </div>
-  <div class="rel-grid" id="relGrid"></div>
-  <div class="rel-tabs">
-    <div class="card scroll"><h3>Os 5 anos mais chuvosos</h3><table class="rel-tab" id="relMais"></table></div>
-    <div class="card scroll"><h3>Os 5 anos menos chuvosos</h3><table class="rel-tab" id="relMenos"></table></div>
-  </div>
-  <div class="card rel-explica" id="relExplica"></div>
 </section>
 
 <section id="dois">
@@ -861,7 +838,7 @@ function desenhaEnso(){
 function initEnso(){
   seg("ensoCult", v=>{ enso.cult=v; desenhaEnso(); });
   ["ensoMet","ensoCorte"].forEach(id=>document.getElementById(id).addEventListener("input",desenhaEnso));
-  document.getElementById("ensoFonte").addEventListener("input", e=>{ fonte=e.target.value; desenhaCorrida(); desenhaAnos(); desenhaEsteAno(); desenhaRelacao(); });
+  document.getElementById("ensoFonte").addEventListener("input", e=>{ fonte=e.target.value; desenhaCorrida(); desenhaAnos(); desenhaEsteAno(); });
   desenhaEnso();
 }
 
@@ -943,22 +920,25 @@ function initAnos(){
   desenhaAnos();
 }
 
-// ---------- COMO ESTÁ 2026, MÊS A MÊS ----------
-function mediaMes(m){
-  const y0=dt(0).getUTCFullYear(), vals=[];
-  for (let y=y0; y<ANO_ULT; y++) vals.push(soma(idx(y,m,1), idx(y,m+1,1)-1));
-  return vals.reduce((p,v)=>p+v,0)/vals.length;
-}
+// ---------- COMO ESTÁ O ANO, MÊS A MÊS (ano escolhido x média ou outro ano) ----------
+const esteAno = {ano: ANO_ULT, comp: "media"};
 function totalMes(y,m){ return soma(idx(y,m,1), idx(y,m+1,1)-1); }
+const outrosAnos = () => { const out=[]; for (let y=dt(0).getUTCFullYear(); y<ANO_ULT; y++) if (y!==esteAno.ano) out.push(y); return out; };
+function totalComp(m){
+  if (esteAno.comp!=="media"){ const y=+esteAno.comp; return idx(y,m,1)<=N-1 ? totalMes(y,m) : null; }
+  const vs=outrosAnos().filter(y=>idx(y,m,1)<=N-1).map(y=>totalMes(y,m));
+  return vs.length ? vs.reduce((p,v)=>p+v,0)/vs.length : null;
+}
 function desenhaEsteAno(){
-  const svg=document.getElementById("mesSvg");
-  const media=[], atual=[];
+  const svg=document.getElementById("mesSvg"), a=esteAno.ano, media=esteAno.comp==="media";
+  document.getElementById("esteTitulo").textContent=`Como está ${a}, mês a mês?`;
+  const comp=[], atual=[];
   for (let m=1;m<=12;m++){
-    media.push(mediaMes(m));
-    atual.push(idx(ANO_ULT,m,1)<=N-1 ? totalMes(ANO_ULT,m) : null);
+    comp.push(totalComp(m));
+    atual.push(idx(a,m,1)<=N-1 ? totalMes(a,m) : null);
   }
   const W=Math.max(320, svg.clientWidth||900), H=320, T=28, B=64, L=12, R=12;
-  const topo=Math.max(...media, ...atual.filter(v=>v!=null));
+  const topo=Math.max(1, ...comp.filter(v=>v!=null), ...atual.filter(v=>v!=null));
   const ymax=Math.ceil(topo/100)*100;
   const yy=v=>H-B-(v/ymax)*(H-B-T);
   const grupo=(W-L-R)/12, bw=grupo*0.34;
@@ -966,15 +946,18 @@ function desenhaEsteAno(){
   let g="";
   for (let v=0; v<=ymax; v+=100) g+=`<line x1="${L}" x2="${W-R}" y1="${yy(v)}" y2="${yy(v)}" stroke="rgba(120,170,255,.10)"/>`;
   for (let m=0;m<12;m++){
-    const x0=L+m*grupo+grupo*0.12;
-    g+=`<rect x="${x0}" y="${yy(media[m])}" width="${bw}" height="${Math.max(0,H-B-yy(media[m]))}" rx="3" fill="#6f7da3"/>`;
-    g+=`<text x="${x0+bw/2}" y="${yy(media[m])-5}" fill="#a9b6d6" font-size="11" text-anchor="middle">${mm(Math.round(media[m]))}</text>`;
-    const cx=L+m*grupo+grupo/2;
+    const x0=L+m*grupo+grupo*0.12, cx=L+m*grupo+grupo/2;
+    if (comp[m]!=null){
+      g+=`<rect x="${x0}" y="${yy(comp[m])}" width="${bw}" height="${Math.max(0,H-B-yy(comp[m]))}" rx="3" fill="#6f7da3"/>`;
+      g+=`<text x="${x0+bw/2}" y="${yy(comp[m])-5}" fill="#a9b6d6" font-size="11" text-anchor="middle">${mm(Math.round(comp[m]))}</text>`;
+    }
     if (atual[m]!=null){
       const x1=x0+bw+2;
       g+=`<rect x="${x1}" y="${yy(atual[m])}" width="${bw}" height="${Math.max(0,H-B-yy(atual[m]))}" rx="3" fill="#3d8ef0"/>`;
       g+=`<text x="${x1+bw/2}" y="${yy(atual[m])-5}" fill="#eef3ff" font-size="11" font-weight="600" text-anchor="middle">${mm(Math.round(atual[m]))}</text>`;
-      const p=Math.round((atual[m]-media[m])/media[m]*100);
+    }
+    if (atual[m]!=null && comp[m]!=null && comp[m]>0){
+      const p=Math.round((atual[m]-comp[m])/comp[m]*100);
       g+=`<text x="${cx}" y="${H-18}" fill="${p>=0?"#3d8ef0":"#c9a46a"}" font-size="12" font-weight="700" text-anchor="middle">${p>=0?"+":""}${p}%</text>`;
     } else {
       g+=`<text x="${cx}" y="${H-18}" fill="#6f7da3" font-size="11" text-anchor="middle">ainda</text>`;
@@ -984,16 +967,39 @@ function desenhaEsteAno(){
   svg.setAttribute("viewBox",`0 0 ${W} ${H}`); svg.style.height=H+"px";
   svg.setAttribute("preserveAspectRatio","xMinYMin meet");
   svg.innerHTML=g;
-  const v26=chuvaAteCorte(ANO_ULT);
-  const y0=dt(0).getUTCFullYear(), anosBase=[];
-  for (let y=y0; y<ANO_ULT; y++) anosBase.push(chuvaAteCorte(y));
-  const med26=anosBase.reduce((p,v)=>p+v,0)/anosBase.length;
-  const pct=Math.round((v26-med26)/med26*100);
+
+  // leitura: mesmo corte de data do resto do site (ate o ultimo registro)
+  const vA=chuvaAteCorte(a);
+  let vC;
+  if (media){ const arr=outrosAnos().map(chuvaAteCorte); vC = arr.length ? arr.reduce((p,v)=>p+v,0)/arr.length : null; }
+  else vC=chuvaAteCorte(+esteAno.comp);
+  const pct = (vC!=null && vC>0) ? Math.round((vA-vC)/vC*100) : null;
+  const txtC = vC==null ? "" : media
+    ? `A média dos outros anos nesse mesmo período é <b>${mm(Math.round(vC))} mm</b>. `
+    : `${esteAno.comp} no mesmo período tem <b>${mm(Math.round(vC))} mm</b>. `;
   document.getElementById("mesRead").innerHTML =
-    `Até ${diaMesTxt(ultimo)}, 2026 tem <b>${mm(Math.round(v26))} mm</b>. A média desse mesmo período é <b>${mm(Math.round(med26))} mm</b>. ` +
-    `Ou seja, está <b style="color:${pct>=0?"#3d8ef0":"#c9a46a"}">${pct>=0?"+":""}${pct}%</b> em relação à média.`;
+    `Até ${diaMesTxt(ultimo)}, ${a} tem <b>${mm(Math.round(vA))} mm</b>. ${txtC}` +
+    (pct==null ? "" : `Ou seja, está <b style="color:${pct>=0?"#3d8ef0":"#c9a46a"}">${pct>=0?"+":""}${pct}%</b> ${media?"em relação à média":`em relação a ${esteAno.comp}`}.`);
   document.getElementById("mesLeg").innerHTML =
-    `<span><i style="background:#6f7da3"></i>Média 2008 a 2025</span><span><i style="background:#3d8ef0"></i>2026</span><span>% = diferença para a média do mês</span>`;
+    `<span><i style="background:#6f7da3"></i>${media?"Média dos outros anos":esteAno.comp}</span><span><i style="background:#3d8ef0"></i>${a}</span><span>% = diferença entre o ano escolhido e a comparação</span>`;
+}
+function initEsteAno(){
+  const selA=document.getElementById("mesAno"), selC=document.getElementById("mesComp");
+  const y0=dt(0).getUTCFullYear();
+  let o=""; for (let y=ANO_ULT; y>=y0; y--) o+=`<option value="${y}">${y}</option>`;
+  selA.innerHTML=o; selA.value=String(esteAno.ano);
+  const refazComp=()=>{
+    let s=`<option value="media">Média de todos os anos</option>`;
+    for (let y=ANO_ULT; y>=y0; y--) if (y!==esteAno.ano) s+=`<option value="${y}">${y}</option>`;
+    selC.innerHTML=s; selC.value=esteAno.comp;
+  };
+  selA.addEventListener("change", e=>{
+    esteAno.ano=+e.target.value;
+    if (esteAno.comp!=="media" && +esteAno.comp===esteAno.ano) esteAno.comp="media";
+    refazComp(); desenhaEsteAno();
+  });
+  selC.addEventListener("change", e=>{ esteAno.comp=e.target.value; desenhaEsteAno(); });
+  refazComp(); desenhaEsteAno();
 }
 
 // ---------- ESCALA DE COR DE CHUVA ----------
@@ -1060,33 +1066,6 @@ function initCalendario(){
   sel.innerHTML=o;
   sel.addEventListener("input", e=>desenhaCalendario(+e.target.value));
   desenhaCalendario(ANO_ULT);
-}
-
-// ---------- CHUVA x EL NIÑO (anos) ----------
-function desenhaRelacao(){
-  const y0=dt(0).getUTCFullYear();
-  const anos=[]; for (let y=y0; y<=ANO_ULT; y++) anos.push({y, mm: chuvaAteCorte(y), cl: classeAno(y) || "neutro"});
-  const ord=[...anos].sort((a,b)=>b.mm-a.mm);
-  const pill = a => `<span class="pill" style="--c:${COR[a.cl]}">${NOME[a.cl]==null?"":NOME[a.cl]}</span>`;
-  const linha = a => `<tr><td class="ano">${a.y}${a.y===ANO_ULT?' <small style="color:var(--text-3);font-weight:400">até nov</small>':""}</td><td>${mm(Math.round(a.mm))} mm</td><td>${pill(a)}</td></tr>`;
-  const cab = `<thead><tr><th>Ano</th><th>Chuva (jan a nov)</th><th>Pacífico</th></tr></thead>`;
-  document.getElementById("relMais").innerHTML = cab + "<tbody>" + ord.slice(0,5).map(linha).join("") + "</tbody>";
-  document.getElementById("relMenos").innerHTML = cab + "<tbody>" + ord.slice(-5).reverse().map(linha).join("") + "</tbody>";
-  const media = arr => arr.length ? arr.reduce((p,a)=>p+a.mm,0)/arr.length : null;
-  const grupo = k => anos.filter(a=>a.cl===k);
-  document.getElementById("relGrid").innerHTML = ["nino","neutro","nina"].map(k=>{
-    const g=grupo(k), m=media(g);
-    return `<div class="card rel-card" style="--c:${COR[k]}">
-      <h3><i></i>${NOME[k]}</h3>
-      <div class="rel-n">${g.length}<small> anos</small></div>
-      <div class="sub">Chuva média: <b>${m==null?"—":mm(Math.round(m))} mm</b></div>
-      <div class="sub">${g.map(a=>a.y).join(", ")||"nenhum"}</div>
-    </div>`;
-  }).join("");
-  const mN=media(grupo("nino")), mU=media(grupo("neutro")), mL=media(grupo("nina"));
-  document.getElementById("relExplica").innerHTML = `
-    <p><b>Como ler:</b> nos anos de El Niño, choveu em média ${mm(Math.round(mN))} mm; nos neutros, ${mm(Math.round(mU))} mm; nos de La Niña, ${mm(Math.round(mL))} mm.</p>
-    <p><b>Cuidado:</b> são poucos anos em cada grupo. Essa diferença pode ser só o acaso do tempo, então é uma pista, não uma regra.</p>`;
 }
 
 // ---------- COMPARE DOIS PERÍODOS ----------
@@ -1393,7 +1372,7 @@ document.querySelectorAll("main>section").forEach(s=>obsSec.observe(s));
 const linksNav=[...document.querySelectorAll(".nav a[href^='#']")];
 const obsNav=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ linksNav.forEach(a=>a.classList.toggle("ativo", a.getAttribute("href")==="#"+e.target.id)); } }),{rootMargin:"-45% 0px -50% 0px"});
 document.querySelectorAll("main>section[id]").forEach(s=>obsNav.observe(s));
-hero(); kpisERecordes(); initAnos(); desenhaEsteAno(); initCalendario(); desenhaRelacao(); initC2(); initCorrida(); desenhaMeses();
+hero(); kpisERecordes(); initAnos(); initEsteAno(); initCalendario(); initC2(); initCorrida(); desenhaMeses();
 document.getElementById("rodape").textContent = `Dados até ${dataTxt(N-1)}. ${D.incertos.length} leituras estão marcadas como incertas na transcrição. Página gerada em ${D.gerado.split("-").reverse().join("/")}.`;
 })();
 </script>
